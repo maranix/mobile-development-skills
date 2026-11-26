@@ -1,6 +1,15 @@
 ---
 name: mobile-conventions
-description: Conventions for Android, iOS, Flutter, and Kotlin Multiplatform apps, covering consistency, naming, feature boundaries, structure, layering, state, navigation, dependency injection, persistence, errors, lint, testing, verification, accessibility, the project's language level and current syntax, and project documents, including the README, and keeping them pruned. Use when changing, reviewing, or planning work in a mobile codebase.
+description: Use when changing, reviewing, or planning Android, iOS, Flutter, or KMP apps (architecture, state, DI, testing, docs). Do NOT use for scaffolding new projects.
+metadata:
+  author: maranix
+  version: "1.0.0"
+  tags:
+    - mobile
+    - android
+    - ios
+    - flutter
+    - kmp
 ---
 
 # Mobile app conventions
@@ -17,14 +26,14 @@ Read the matching reference before proposing structure or APIs:
 
 | Stack | Signals | Read |
 | --- | --- | --- |
-| Android | `build.gradle.kts`, `AndroidManifest.xml`, `@Composable` | [`reference/android.md`](reference/android.md) |
-| iOS | `Package.swift`, `*.xcodeproj`, `import SwiftUI` | [`reference/ios.md`](reference/ios.md) |
-| Flutter | `pubspec.yaml`, `lib/main.dart`, `package:flutter` imports | [`reference/flutter.md`](reference/flutter.md) |
-| Kotlin Multiplatform | `commonMain`, `expect`/`actual`, `kotlin { }`, or `project.yaml`/`module.yaml` | [`reference/kmp.md`](reference/kmp.md) |
+| Android | `build.gradle.kts`, `AndroidManifest.xml`, `@Composable` | [`references/android.md`](references/android.md) |
+| iOS | `Package.swift`, `*.xcodeproj`, `import SwiftUI` | [`references/ios.md`](references/ios.md) |
+| Flutter | `pubspec.yaml`, `lib/main.dart`, `package:flutter` imports | [`references/flutter.md`](references/flutter.md) |
+| Kotlin Multiplatform | `commonMain`, `expect`/`actual`, `kotlin { }`, or `project.yaml`/`module.yaml` | [`references/kmp.md`](references/kmp.md) |
 
 KMP has a platform UI too: read the KMP reference, then the Android or iOS reference for the UI layer. When the stack is ambiguous, the build file decides.
 
-Reviewing rather than building? Walk [`reference/review-checklist.md`](reference/review-checklist.md) after the stack reference.
+Reviewing rather than building? Walk [`references/review-checklist.md`](references/review-checklist.md) after the stack reference.
 
 ## Preflight
 
@@ -88,17 +97,38 @@ A small app may stop at the README and plan; add decisions at the first durable 
 
 A `docs/design.md` or per-feature design doc follows architecture: current state, edited in place, no step list or superseded design.
 
-A tracked feature or behavior change gets a short `docs/plan.md` entry before code; a rename, dependency bump, internal refactor, or one-line fix does not. Architecture, design, and README move with the code; a change is not done while they disagree. Start every update by deleting what is now false. See [`reference/planning.md`](reference/planning.md) for the entry template, prune rules, document budget, sync matrix, and intake questions.
+A tracked feature or behavior change gets a short `docs/plan.md` entry before code; a rename, dependency bump, internal refactor, or one-line fix does not. Architecture, design, and README move with the code; a change is not done while they disagree. Start every update by deleting what is now false. See [`references/planning.md`](references/planning.md) for the entry template, prune rules, document budget, sync matrix, and intake questions.
 
 `AGENTS.md` is the entry point: it points an agent at these files and this skill, and stays short enough to read first. It records the stack, commands, and doc locations, not a copy of these rules.
 
-## Applying
+## Instructions
 
-1. **Reconcile the docs.** If `docs/`, `AGENTS.md`, or the README is an archive, contradicts the code, or names files, routes, or commands that no longer exist, prune it first: collapse done work, mark or delete superseded decisions, remove removed-work traces, and move unshipped capabilities into the plan. Keep decisions that still govern the code, do not rewrite prose that is still true, and make it one docs-only commit. See [`reference/planning.md`](reference/planning.md).
+1. **Reconcile the docs.** If `docs/`, `AGENTS.md`, or the README is an archive, contradicts the code, or names files, routes, or commands that no longer exist, prune it first: collapse done work, mark or delete superseded decisions, remove removed-work traces, and move unshipped capabilities into the plan. Keep decisions that still govern the code, do not rewrite prose that is still true, and make it one docs-only commit. See [`references/planning.md`](references/planning.md).
 2. **Name the stack and language level.** Read the matching reference and the level from the build file. List the syntax that level enables in the plan; at Dart 3.14 that includes primary constructors, dot shorthands, and patterns.
-3. **Record only what needs tracking.** A feature or behavior change gets a short `docs/plan.md` entry; a durable choice goes to `docs/decisions.md`; a rename or internal refactor gets neither. State intent, names, and any departure from prompt wording. See [`reference/planning.md`](reference/planning.md).
+3. **Record only what needs tracking.** A feature or behavior change gets a short `docs/plan.md` entry; a durable choice goes to `docs/decisions.md`; a rename or internal refactor gets neither. State intent, names, and any departure from prompt wording. See [`references/planning.md`](references/planning.md).
 4. **Place the change.** Name its layer and seam, and keep the split to the fewest entities the responsibility needs; if you cannot name the layer, the design is not settled.
 5. **Write in the current idiom.** Use the newest form the level supports for every added line. Re-read the diff before reporting and replace an older form you wrote; do not copy older surrounding syntax into new code.
 6. **Check the seam.** UI importing data, logic importing UI, shared importing platform, or feature importing feature means move the dependency behind an interface.
 7. **Sync and prune the documents.** Edit architecture, design, and README in place; delete what the change made false. Done when the plan shows only current work and the docs agree with the code.
 8. **Verify.** Stack inner loop, then one gate per batch; rule 14 sets the budget. Re-read the diff for older syntax, all-additive docs for removed or replaced work, and names that do not resolve before calling the work done.
+
+## Examples
+
+```text
+Review: "Review this checkout screen for seam violations and tell me what to move."
+Plan:   "Add offline sync to the workout app. Write the plan entry and requirements first."
+```
+
+## Prerequisites
+
+- A mobile codebase (Android, iOS, Flutter, or KMP) with its build file (`build.gradle.kts`, `Package.swift`, `*.xcodeproj`, or `pubspec.yaml`) to determine the stack and language level.
+
+## Troubleshooting
+
+- **Ambiguous stack (e.g., KMP + native UI):** Read `references/kmp.md` first, then the platform UI reference (`references/android.md` or `references/ios.md`).
+- **Stale docs contradicting code:** Reconcile and prune `docs/` and `README.md` in a docs-only commit before starting feature work.
+
+## Limitations
+
+- Does not scaffold new projects from scratch; use `mobile-scaffold` for initial project generation.
+- Language syntax rules defer to official language/framework skills when present.

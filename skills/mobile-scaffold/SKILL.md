@@ -1,7 +1,16 @@
 ---
 name: mobile-scaffold
-description: Scaffold a new mobile app on Android, iOS, Flutter, or Kotlin Multiplatform. Invoke before creating the project; it reads the request, infers the stack, scope, dependencies, and defaults, asks only for the gaps, records the choices in docs/decisions.md, and sets up docs/architecture.md, docs/plan.md, README.md, and AGENTS.md in sync.
+description: Use when scaffolding a new Android, iOS, Flutter, or KMP app from an official generator. Do NOT use for modifying existing apps.
 disable-model-invocation: true
+metadata:
+  author: maranix
+  version: "1.0.0"
+  tags:
+    - mobile
+    - scaffold
+    - android
+    - ios
+    - flutter
 ---
 
 # Scaffold a mobile app
@@ -12,7 +21,11 @@ One-time recipe. The output is a skeleton that builds; the steps add structure, 
 
 Run step 1, then read [`../mobile-conventions/SKILL.md`](../mobile-conventions/SKILL.md) and the stack reference it routes to. Each step ends with a check; do not proceed until it passes. Use the stack reference's inner loop; save the full gate for the end.
 
-## 1. Read the request and fill the gaps
+## Instructions
+
+Follow steps 1–11 in order. Each step ends with a check; do not proceed until it passes.
+
+### 1. Read the request and fill the gaps
 
 The prompt is the brief. Extract what it states, infer the rest, ask only what remains; never re-ask what it answers.
 
@@ -153,3 +166,25 @@ Done when the scaffold needed one cold build, a few inner-loop checks, and one f
 - Recommend the platform's built-in option first; a package earns its place when the first feature needs it.
 - Write every new file at the recorded language level; leave generated template files as the generator wrote them. At Flutter 3.13+, sample models and widgets use primary constructors, layout uses dot shorthands, and state renders through a `switch` expression.
 - Delete generator sample code, counter state, and placeholder TODOs in the first commit after the template commit.
+
+## Examples
+
+```text
+"Scaffold a Flutter app for tracking expenses. Bundle ID com.acme.expenses."
+"Scaffold a KMP app with Compose Multiplatform, Koin, SQLDelight, and strict lint."
+```
+
+## Prerequisites
+
+- The target stack's official CLI or IDE installed (`android` CLI / Android Studio, Xcode, `flutter`, or `kotlin` / Gradle).
+- `mobile-conventions` available for steps 3–11.
+
+## Troubleshooting
+
+- **Generator CLI missing:** Ask before installing the CLI (`android` CLI or Kotlin Toolchain), or fall back to the IDE wizard / `kmp.jetbrains.com`.
+- **Tool/linter version skew:** Surface the conflict and three options (upgrade/replace, omit, accept downgrade) instead of silently downgrading the generated project.
+
+## Limitations
+
+- One-time project creation workflow; do not use on existing codebases.
+- Does not provision emulators, simulators, or system images without explicit user confirmation.

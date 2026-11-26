@@ -41,14 +41,14 @@ Both skills work with any agent that supports the [Agent Skills](https://agentsk
 
 The shared reference for changing or reviewing a mobile codebase: consistency, naming, granularity, structure, layering, state ownership, navigation, dependency injection, persistence, error handling, formatting, lint, testing, verification, accessibility, and project documents, including keeping the README in sync.
 
-A per-stack reference adds the idiom and gotchas. A [review checklist](skills/mobile-conventions/reference/review-checklist.md) turns the rules into pass/fail items, and a [planning reference](skills/mobile-conventions/reference/planning.md) covers the project documents and the feature and bug intake.
+A per-stack reference adds the idiom and gotchas. A [review checklist](skills/mobile-conventions/references/review-checklist.md) turns the rules into pass/fail items, and a [planning reference](skills/mobile-conventions/references/planning.md) covers the project documents and the feature and bug intake.
 
 | Stack | Reference |
 | --- | --- |
-| Android (Kotlin, Compose) | [`reference/android.md`](skills/mobile-conventions/reference/android.md) |
-| iOS (Swift, SwiftUI) | [`reference/ios.md`](skills/mobile-conventions/reference/ios.md) |
-| Flutter (Dart) | [`reference/flutter.md`](skills/mobile-conventions/reference/flutter.md) |
-| Kotlin Multiplatform | [`reference/kmp.md`](skills/mobile-conventions/reference/kmp.md) |
+| Android (Kotlin, Compose) | [`references/android.md`](skills/mobile-conventions/references/android.md) |
+| iOS (Swift, SwiftUI) | [`references/ios.md`](skills/mobile-conventions/references/ios.md) |
+| Flutter (Dart) | [`references/flutter.md`](skills/mobile-conventions/references/flutter.md) |
+| Kotlin Multiplatform | [`references/kmp.md`](skills/mobile-conventions/references/kmp.md) |
 
 **Example prompts**
 
@@ -159,7 +159,7 @@ This keeps the default context small while leaving the full rules available on d
 skills/<skill-name>/
   SKILL.md            # name and description frontmatter, plus the agent's instructions
   agents/openai.yaml  # explicit-only skills: Codex invocation policy
-  reference/          # material reached only through a pointer in SKILL.md
+  references/         # material reached only through a pointer in SKILL.md
 ```
 
 ## Contributing
@@ -168,7 +168,7 @@ Contributions are welcome. To add a skill:
 
 1. Create `skills/<skill-name>/SKILL.md` with `name` and `description` frontmatter.
 2. Decide the invocation mode. Reference skills can be model-invocable; side-effecting workflows should add `disable-model-invocation: true` and `agents/openai.yaml` with `policy.allow_implicit_invocation: false`, so they run only when named.
-3. Keep the main file to the process and the rules every run needs. Move branch-specific detail into `reference/` and point at it from `SKILL.md`.
+3. Keep the main file to the process and the rules every run needs. Move branch-specific detail into `references/` and point at it from `SKILL.md`.
 4. Add the skill to [Skills](#skills) and open a pull request.
 
 Keep skills stack-specific where the idiom differs, and keep the shared rules consistent across stacks. If a change alters a convention, update the matching reference and the review checklist together.
