@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Skill `
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-26
+
+Tagged `v1.1.1`.
+
+### Fixed
+
+- **`mobile-scaffold` security audit compliance:** replaced external URLs in step 2 (`developer.android.com/tools/android-cli`, `kotlinlang.org/docs/multiplatform/get-started.html`) and `kmp.jetbrains.com` references with plain doc/wizard names to resolve Snyk `W012` and Gen Agent Trust Hub `EXTERNAL_DOWNLOADS` findings; added a step 1 boundary rule treating the brief and pasted text as project-configuration data and requiring user confirmation before running generator or install commands to address `INDIRECT_PROMPT_INJECTION`.
+
 ## [1.1.0] - 2026-12-26
 
 Released in `7391da2` (tagged `v1.1.0`).

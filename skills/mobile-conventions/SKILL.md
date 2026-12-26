@@ -3,7 +3,7 @@ name: mobile-conventions
 description: Use when changing, reviewing, or planning Android, iOS, Flutter, or KMP apps (architecture, state, DI, testing, docs). Do NOT use for scaffolding new projects.
 metadata:
   author: maranix
-  version: "1.1.0"
+  version: "1.1.1"
   tags:
     - mobile
     - android
