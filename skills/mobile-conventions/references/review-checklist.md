@@ -1,6 +1,9 @@
 # Review checklist
 
-Walk every item. A "no" is a finding, not a style preference. Read the stack reference first, then this list.
+Read the stack reference first, then walk every applicable item.
+
+- **Scope:** for PR or diff reviews, inspect changed lines and direct callers rather than flagging untouched legacy debt.
+- **Severity:** mark **Blocking** (correctness, security/privacy, broken/leaked seams, missing migrations, silent downgrades, dropped critical state) separately from **Advisory** (naming polish, minor idiom cleanup, doc-line budget tweaks).
 
 ## Seams
 
@@ -37,16 +40,25 @@ Walk every item. A "no" is a finding, not a style preference. Read the stack ref
 - [ ] Expected failures are values at the boundary; exceptions are for programmer error.
 - [ ] Every failure maps to a UI state the user can act on.
 
-## Platform fit
+## Platform fit and localization
 
-- [ ] Back gesture, permissions, keyboard, and safe areas follow the host platform.
+- [ ] Back gesture, permissions (with rationale and permanent-denial fallback), keyboard/IME, and safe areas follow the host platform.
+- [ ] User-facing strings are externalized, formatting is locale-aware, and RTL layout is considered where relevant.
 - [ ] Shared UI is a recorded decision, not drift from screen to screen.
+
+## Security, privacy, and resilience
+
+- [ ] No secrets, tokens, or signing keys in source control, client defines, or logs; PII is scrubbed from logs and crash reports.
+- [ ] Sensitive local data uses platform-secured storage; permissions are least-privilege; cleartext traffic stays disabled.
+- [ ] State that must survive process death or backgrounding is persisted, and intentional cancellation is not surfaced as an error.
+- [ ] Cached/synced data defines source of truth, retry/idempotency, and conflict handling; schema migrations are tested.
 
 ## Accessibility
 
 - [ ] Interactive elements have labels.
 - [ ] Targets meet 44–48 dp/pt.
-- [ ] Layout survives the largest text size.
+- [ ] Contrast meets minimum ratios, reduced motion is respected, color is not the sole indicator, and focus order is logical.
+- [ ] Layout survives the largest text size; verified with the platform inspector named in the stack reference.
 
 ## Quality gates
 
@@ -56,10 +68,12 @@ Walk every item. A "no" is a finding, not a style preference. Read the stack ref
 - [ ] No emulator, simulator runtime, or large SDK download was provisioned without asking.
 - [ ] Toolchain and dependency versions match the generator baseline; no tool forced a downgrade.
 - [ ] Incompatible tools were escalated as decisions, not silently pinned, dropped, or suppressed.
-- [ ] Logic has unit tests at the seams; one end-to-end flow per feature.
+- [ ] No tests were wasted on throwaway, exploratory, spike, PoC, or temporary experimental code (and promoted experimental code gained seam tests before merge).
+- [ ] No low-value, low-effort, or tautological tests were added (trivial pass-throughs, plain data holders, generated code, or obvious happy paths like `add(2, 2) == 4`).
+- [ ] Shipped logic has tests targeting boundaries, overflow/underflow, malformed/empty inputs, failure paths, and invariants (property/fuzz tests where warranted), with one or two end-to-end flows per feature.
 - [ ] No suppression without a stated reason.
 - [ ] No lint rule, ignore comment, or compiler warning was disabled to hide version skew.
-- [ ] Commits are small, atomic, and frequent (under ±200 lines ideally, ±500 max), or split as (1/x) unless tightly coupled or an initial project scaffold.
+- [ ] Commits are small, atomic, and frequent (under ±200 lines ideally, ±500 max, excluding lockfiles, generated files, golden images, and exported schemas), or split as (1/x) unless tightly coupled or an initial project scaffold.
 
 ## Documentation
 
@@ -81,14 +95,15 @@ Walk every item. A "no" is a finding, not a style preference. Read the stack ref
 
 ## Language level
 
-- [ ] The build file's language level was read before the first edit and recorded in the plan or review notes.
+- [ ] The build file's language level was read before the first edit and recorded in the plan (when one exists) or review/final notes.
 - [ ] Every added line uses the newest form that level supports; no older form was copied from surrounding code.
-- [ ] Dart at 3.13+ uses primary constructors for simple state-bearing classes and `new`/`factory` for in-body constructors; 3.10+ uses dot shorthands where the context type is known; 3.0+ uses patterns, records, sealed classes, and switch expressions instead of `is` plus casts.
+- [ ] Stack-specific syntax checks in the matching reference pass (for example, [flutter](flutter.md) for Dart).
 - [ ] No form above the language level is used, and no experiment was enabled to reach one.
 
 ## Consistency
 
 - [ ] The diff touches only the files and lines the change owns; no unrelated reformatting, reordering, renames, or refactors.
+- [ ] In legacy codebases, untouched modules were left alone and new seams were placed at the touched boundary.
 - [ ] New code follows the source's structure, architecture, and API choices.
 - [ ] Edited code keeps its surrounding style unless the edit already touches the construct; deleted code was not modernized.
 - [ ] Every class, interface, variable, constant, feature, and module is named for its role in this codebase; prompt or reference names were used only where they fit context and purpose.

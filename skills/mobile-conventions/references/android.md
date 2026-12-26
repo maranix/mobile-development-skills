@@ -19,13 +19,15 @@ feature/<name>/
 core/                    design system, networking, analytics, common utils
 ```
 
-`app` is the only module that knows every feature. A feature may depend on `core` and on another feature's domain interface, never on its UI.
+`app` is the only module that knows every feature. A feature depends on `core` (or shared contract modules), never on another feature directly; bind cross-feature implementations at `app`.
 
 ## UI and state
 
 - One stateful entry point per screen owns the `ViewModel`; everything below it is stateless and takes data plus lambdas. This is what makes a screen previewable and testable.
 - Collect with `collectAsStateWithLifecycle()`, not `collectAsState()`, so collection stops when the screen is not visible.
-- Model screen state as one immutable `UiState`; deliver one-shot effects through a `Channel`, not through a flag in state.
+- Model screen state as one immutable `UiState` (expose via `stateIn(..., SharingStarted.WhileSubscribed(5_000), ...)`); use `SavedStateHandle` for `ViewModel` state that must survive process death.
+- For one-shot effects, prefer state-backed events (with explicit consumption) for actions that must survive stop or config change; use a `Channel` collected with `Dispatchers.Main.immediate` only for ephemeral UI events.
+- Use `key` and `contentType` in `LazyColumn`/`LazyRow`, and keep UI state types immutable/stable to avoid redundant recomposition.
 - Hoist state to the lowest common owner. A dialog's open flag belongs to the composable that shows it, not to the screen's `ViewModel`.
 - Keep `Context` out of the `ViewModel`. Resolve resources in the UI layer, or inject a provider scoped to the application context.
 
@@ -36,14 +38,16 @@ core/                    design system, networking, analytics, common utils
 
 ## Dependencies and data
 
-- Constructor injection everywhere; Hilt only at the composition root. A `@Singleton` repository is a decision, not a default.
-- Room for relational data, DataStore for preferences, and a typed result or sealed error from the repository.
+- Constructor injection everywhere; Hilt (or Koin when chosen in `docs/decisions.md`) only at the composition root. A `@Singleton` repository is a decision, not a default.
+- Room for relational data (test schema migrations with `MigrationTestHelper`), DataStore for preferences, Android Keystore / encrypted storage for secrets (with backup/data-extraction rules excluding sensitive data), and a typed result or sealed error from the repository.
+- Request runtime permissions in context with a rationale and permanent-denial fallback; keep cleartext traffic disabled.
+- Use KSP instead of `kapt` for new annotation processors; keep dependencies and plugins in `libs.versions.toml`.
 - Coroutines: `viewModelScope` for UI work, `Dispatchers.IO` for blocking I/O, `supervisorScope` when one child failing must not cancel the rest. No `GlobalScope`.
 
 ## Testing
 
-- JUnit and Turbine for `Flow` and `StateFlow` logic.
-- Compose UI tests for the stateful entry point of each screen; assert on semantics, not pixels.
+- JUnit, `runTest` / `TestDispatcher`, and Turbine for `Flow` and `StateFlow` logic; target boundaries, overflow/underflow, null/empty/malformed inputs, failures, and process death rather than obvious happy paths (and skip tests for throwaway/experimental code per rule 9).
+- Compose UI tests for the stateful entry point of each screen; assert on semantics, not pixels. Verify accessibility with TalkBack and Accessibility Scanner.
 - Robolectric only where an instrumented test is impractical; it does not prove device behavior.
 
 ## Format and lint
@@ -52,9 +56,7 @@ core/                    design system, networking, analytics, common utils
 - One `.editorconfig` at the repository root is the single source for ktlint; do not override rules per module.
 - `@Suppress` needs a reason on the same line, or the suppression is deleted in review.
 - Keep lint and detekt versions in the version catalog with the other plugins.
-- The generator owns toolchain and dependencies: keep provisioned JDK, Gradle, SDK, AGP, Kotlin, and library versions. Never downgrade them for a linter, formatter, or third-party tool.
-- If a tool rejects provisioned versions (e.g. detekt failing on the JDK), ask the user (upgrade tool, omit tool, or accept downgrade); never downgrade silently.
-- Never disable lint rules (e.g. `AndroidGradlePluginVersion`, `GradleDependency`, `OldTargetApi`) to mask version skew. Every suppression requires a genuine defect reason.
+- Follow universal rule 15 for toolchain and dependency versions (for example, ask before acting if detekt fails on the provisioned JDK, and never disable `AndroidGradlePluginVersion`, `GradleDependency`, or `OldTargetApi` to hide version skew).
 
 ## Build and verify loop
 
@@ -72,7 +74,7 @@ Split the work: a compile or one test after an edit, one gate for a batch.
 - Keep the Gradle daemon; `--no-daemon` pays configuration and JIT cost on every call. Use `--offline` when the dependencies are cached.
 - Run `ktlintFormat` on its own when formatting changes files, then the gate. With a warm daemon the follow-up costs seconds.
 - `lintDebug` is the slow task: it analyzes the main, unit-test, and androidTest sources. `assembleDebug` is the other tail. Neither is a useful per-edit check.
-- Verify a manifest change with `aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk` instead of installing on a device.
+- Verify a manifest change with `"$ANDROID_HOME/build-tools/<version>/aapt2" dump badging app/build/outputs/apk/debug/app-debug.apk` (or wherever `aapt2` lives in the installed SDK) instead of installing on a device.
 - `connectedDebugAndroidTest` needs an attached device or a running emulator. Do not download a system image or create an AVD without asking, and name the size first.
 - Before choosing `compileSdk`, a plugin, or a linter version, check the installed platforms, `java -version`, and the tool's compatibility notes. An unresolvable SDK or a linter that cannot parse the JDK fails minutes into the build.
 

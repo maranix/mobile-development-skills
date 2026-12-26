@@ -61,7 +61,7 @@ Widget body(HomeState state) => switch (state) {
 
 A form above the constraint is unavailable. Do not enable an experiment to reach one; record the version gap instead. `dart migrate` (3.14+) upgrades a project; run it only when the plan includes the upgrade.
 
-Before returning a Dart diff, scan it: collapse any new simple field-plus-constructor class to a primary constructor, replace repeated enum, static, or constructor type names with dot shorthands, and replace `is` plus a cast with a pattern. Apply this to new code only; leave untouched code alone.
+Before returning a Dart diff, scan it: collapse any new simple field-plus-constructor class to a primary constructor (3.13+), use `new`/`factory` for in-body constructors (3.13+), replace repeated enum, static, or constructor type names with dot shorthands (3.10+), and replace `is` plus a cast with a pattern (3.0+). Apply this to new code only; leave untouched code alone. Never enable an experiment to reach a form above `environment.sdk`.
 
 ## Structure
 
@@ -79,41 +79,44 @@ lib/
 
 ## State
 
-- Pick Riverpod or Bloc for the project and enforce it. Mixing the two doubles the ways a screen can be wrong.
+- Pick one state-management approach per project (`Riverpod`, `Bloc`, or `Provider`) and enforce it. Mixing them doubles the ways a screen can be wrong.
 - Expose state as an immutable sealed class or `AsyncValue`; the screen renders the state rather than inferring it.
 - Keep notifiers and blocs free of `BuildContext`. Widgets translate state to UI and send intents back.
 
 ## UI
 
-- Import Material from the package the generator uses. Recent Flutter generates `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated since 3.47. Keep the `material_ui` dependency the generator adds.
-- The screen widget is the only stateful layer; leaf widgets take plain data and callbacks and can be `const`.
+- Import Material from the package the generator uses. Flutter introduced `package:material_ui/material_ui.dart` in 3.47 (with `package:flutter/material.dart` deprecated in later releases). Keep the `material_ui` dependency the generator adds; when migrating or mixing unmigrated packages, use `dart fix --apply --code=migrate_design_widgets` and `MaterialUiCompatibilityBridge`.
+- The screen widget is the only stateful layer; leaf widgets take plain data and callbacks and can be `const`. Use `ListView.builder` / `SliverList` for large lists.
+- Dispose `TextEditingController`, `ScrollController`, `AnimationController`, and stream subscriptions in `dispose()`, and use `AppLifecycleListener` for app lifecycle changes.
 - Use `LayoutBuilder` for layout decisions and `MediaQuery` for device facts (text scale, insets). Choosing a layout from `MediaQuery.size` ignores the constraints of the widget you are building, which matters as soon as a pane is narrower than the window.
 - Give list items keys when the list can reorder, or state follows the wrong row.
 
 ## Navigation and dependencies
 
 - `go_router` with typed route objects; configure deep links per platform and parse them into the same routes the UI pushes.
-- Riverpod providers, or a single `get_it` registration at the edge. No service-locator calls from widgets.
+- Constructor injection (default), Riverpod providers, or a single `get_it` registration at the edge. No service-locator calls from widgets.
+- Use Pigeon (or typed platform channels) for native interop seams; never scatter raw `MethodChannel` strings across widgets.
 
 ## Data and errors
 
-- `dio` or `http` plus `json_serializable`; `freezed` for unions if the project already uses it.
+- `dio` or `http` plus `json_serializable`; `freezed` for unions if the project already uses it. Run `dart run build_runner build --delete-conflicting-outputs` after changing annotated sources.
+- For Drift or sqflite, write and test schema migrations before shipping. Commit `pubspec.lock` for apps, not library packages.
+- Pass flavor config via `--dart-define-from-file`; never treat client-side defines as secrets.
 - Wire `FlutterError.onError` and `PlatformDispatcher.instance.onError` to the crash reporter; an unhandled async error is otherwise invisible.
 
 ## Testing
 
-- `flutter test` for domain and notifier logic; `flutter_test` widget tests for screen states; `integration_test` for one or two flows per feature.
+- `flutter test` for domain and notifier logic; `flutter_test` widget tests for screen states (avoid `pumpAndSettle` on indeterminate animations—use `pump(duration)` instead); `integration_test` for one or two flows per feature. Target boundaries, overflow/underflow, null/empty/malformed inputs, and failure paths rather than obvious happy paths, and skip tests for throwaway/experimental code per rule 9.
+- Verify accessibility with Semantics Debugger and `meetsGuideline` in widget tests.
 - Golden tests for the design system, with a fixed font and surface size, or they fail on every machine.
 
 ## Format and lint
 
-- `dart format` owns layout and `flutter analyze` owns the rules. Include `flutter_lints` or `very_good_analysis` in `analysis_options.yaml`, and start new projects on the stricter set.
+- `dart format` owns layout and `flutter analyze` owns the rules. Include `flutter_lints` (standard default) or `very_good_analysis` (when strict lint is chosen) in `analysis_options.yaml`.
 - CI runs `dart format --output=none --set-exit-if-changed .` and `flutter analyze --fatal-infos --fatal-warnings`.
 - Exclude generated files (`*.g.dart`, `*.freezed.dart`, `*.gr.dart`) from formatting and analysis; regenerate them instead of editing them.
 - `// ignore:` needs a reason. Fix the code, or narrow the rule in `analysis_options.yaml`, before reaching for it.
-- The generator owns toolchain and dependencies: keep provisioned Flutter, Dart, and package versions in `pubspec.yaml`. Do not downgrade them for a package or tool.
-- If a package requires older SDK bounds, ask the user (modern alternative, omit, or accept downgrade); never downgrade silently.
-- Never add `// ignore:` comments or disable analysis rules solely to mask SDK or dependency version skew.
+- Follow universal rule 15 for toolchain and dependency versions (never add `// ignore:` comments or lower `pubspec.yaml` SDK bounds to mask version skew).
 
 ## Build and verify loop
 
@@ -128,7 +131,7 @@ flutter analyze --fatal-infos --fatal-warnings
 flutter test
 ```
 
-- `flutter analyze` accepts a path, so analyze only the directory that changed while writing.
+- `flutter analyze` accepts paths, so analyze the directory (and matching `test/` path when editing tests) that changed while writing.
 - `flutter run` and `flutter build apk|ipa` are the slow tail. Probe with `flutter devices` and run only on an attached device; do not download a platform, SDK, or emulator image without asking, and name the size first.
 - `flutter pub get` once after a dependency change; use `flutter pub get --offline` when the cache is warm.
 - Regenerate goldens once for the change (`flutter test --update-goldens`), not after every edit.

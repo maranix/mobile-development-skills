@@ -83,7 +83,7 @@ Add a language level only when the work sets or raises it.
 - No file lists, commit messages, per-step log, test counts, or full diff description.
 - On completion, replace the entry with one line under `## Done this release`; clear that list at the release.
 - On drop, delete the entry and its architecture, design, and README traces in the same change.
-- A rename, dependency bump, or internal refactor gets no entry. A bug fix gets a one-line entry only when it needs reproduction and acceptance or spans commits.
+- A rename, dependency bump, internal refactor, or throwaway experiment (spike, PoC, prototype) gets no entry. A bug fix gets a one-line entry only when it needs reproduction and acceptance or spans commits.
 
 ## README
 
@@ -99,18 +99,18 @@ Add a language level only when the work sets or raises it.
 
 Docs move with the code. The plan entry is only for work that needs tracking:
 
-| Change | `docs/plan.md` | `docs/architecture.md` and design | `README.md` | `docs/decisions.md` |
-| --- | --- | --- | --- | --- |
-| Feature added | Short entry while open; one line when done | Edit the current tree and dependencies | Update behavior, setup, commands, layout | Add only if it changes a durable choice |
-| Feature or work removed | Delete the entry; no done line or removal entry | Delete the section and its paths | Delete the text | Delete the entry if it exists |
-| Bug fixed | Only if it needs reproduction and acceptance, or spans commits | Only if the fix moves a seam or dependency | Only if behavior, setup, or commands change | Only if it changes a durable choice |
-| Rename or internal refactor | None | Rename in place and delete the old name | Update the name where it appears | None |
-| Dependency added or removed | Only if it is feature work | Update the one-line reason; versions stay in the build file | Update prerequisites and setup | Only if the choice is not obvious |
-| Command or tooling change | Only if it is feature work | Link to the README command or update an architecture-specific one | Update the command | Only if the choice is not obvious |
+| Change | `docs/plan.md` | `docs/architecture.md` and design | `README.md` | `docs/decisions.md` | `AGENTS.md` |
+| --- | --- | --- | --- | --- | --- |
+| Feature added | Short entry while open; one line when done | Edit the current tree and dependencies | Update behavior, setup, commands, layout | Add only if it changes a durable choice | None |
+| Feature or work removed | Delete the entry; no done line or removal entry | Delete the section and its paths | Delete the text | Delete the entry if it exists | None |
+| Bug fixed | Only if it needs reproduction and acceptance, or spans commits | Only if the fix moves a seam or dependency | Only if behavior, setup, or commands change | Only if it changes a durable choice | None |
+| Rename or internal refactor | None | Rename in place and delete the old name | Update the name where it appears | None | Only if a doc path moved |
+| Dependency added or removed | Only if it is feature work | Update the one-line reason; versions stay in the build file | Update prerequisites and setup | Only if the choice is not obvious | None |
+| Command or tooling change | Only if it is feature work | Link to the README command or update an architecture-specific one | Update the command | Only if the choice is not obvious | Update if stack or command changed |
 
 - **Delete first:** every doc update removes or rewrites the affected lines. An all-additive diff is a defect when the change removed, renamed, replaced, or completed work; a new feature adds lines but must not restate an existing fact.
 - **Budget:** a rename or small fix touches at most about ten doc lines total; a feature at most about thirty; a scaffold one page per doc. Exceed it only for a real design change and say why.
-- **Check the weight:** `git diff --stat -- README.md docs/` should be proportional to the code diff. If the docs grew faster, cut them.
+- **Check the weight:** `git diff --stat -- README.md docs/` should be proportional to the code diff (exclude lockfiles, generated files, golden images, and exported schemas). If the docs grew faster, cut them.
 - **Check the total:** if `README.md` plus `docs/` exceeds roughly a third of the source size, or has grown across several changes without a deletion, treat it as an archive. It is a signal to inspect, not a hard cap; a tiny project legitimately carries proportionally more docs.
 - **Definition of done:** the plan contains only current work and at most five one-line done items; architecture, design, and README match the code; decisions record the durable choices; no document contradicts another; every path, type, route, and command named in a doc exists; no document describes removed work.
 - **Prose-only changes need no code gate.** Check them against the code and links.
@@ -123,7 +123,7 @@ Before writing an entry or code:
 1. **Use a requirements skill if one is available.** Invoke it for the feature or bug. Otherwise ask the questions below.
 2. **Understand the request.** What problem does it solve, who hits it, what happens today, what must not change, and how will success be measured?
 3. **Look for a smaller path.** If an existing feature, a configuration change, or a different approach meets the need, propose it and say what it saves. If the user agrees, take that path and record it; otherwise keep gathering requirements and continue with the requested work.
-4. **Agree before building.** Put a short entry in `docs/plan.md`: goal, up to three requirements, and acceptance. Add sub-steps only when the work spans commits. Present it and get approval. A rename or internal refactor goes straight to the code and the affected docs.
+4. **Agree before building.** Put a short entry in `docs/plan.md`: goal, up to three requirements, and acceptance. Add sub-steps only when the work spans commits. Present it and get approval. A rename, internal refactor, or throwaway experiment goes straight to code (and affected docs, if any). For a bug fix, reproduce the failure first, find the root cause, write a regression test for the failing boundary (unless throwaway), and keep the fix surgical.
 5. **Break it down into atomic commits.** Each sub-step is an atomic commit (under ±200 lines ideally, ±500 max). Commit often; split larger work as `summary (1/x)` unless tightly coupled or an initial scaffold. Record only durable choices in `docs/decisions.md`.
 6. **Work the list and prune.** Check off sub-steps as they land. Update architecture, design, and README in place whenever the shape, dependencies, commands, or user-facing behavior move. On completion, collapse the entry; on drop, delete it and its traces.
 
