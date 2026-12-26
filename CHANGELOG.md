@@ -2,11 +2,13 @@
 
 All notable changes to this repository are documented in this file. Dates reflect commit dates (UTC+05:30).
 
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Skills currently carry `metadata.version: "1.0.0"` with no git tags yet.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Skill `metadata.version` matches git release tags.
 
 ## [Unreleased]
 
-Changes from **2026-12-26**.
+## [1.1.0] - 2026-12-26
+
+Released in `7391da2` (tagged `v1.1.0`).
 
 ### Added
 

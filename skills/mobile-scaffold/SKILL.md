@@ -4,7 +4,7 @@ description: Use when scaffolding a new Android, iOS, Flutter, or KMP app from a
 disable-model-invocation: true
 metadata:
   author: maranix
-  version: "1.0.0"
+  version: "1.1.0"
   tags:
     - mobile
     - scaffold
